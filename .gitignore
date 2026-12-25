@@ -31,3 +31,5 @@ tools/create_admin.php
 # Local database dumps - never publish
 project.sql
 *.sql
+!database_migration.sql
+!database_status_migration.sql
