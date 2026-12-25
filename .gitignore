@@ -1,0 +1,29 @@
+# Environment and private configuration
+.env
+.env.*
+!.env.example
+
+# Database credentials
+Inc/config/database.php
+
+# Uploaded user content
+uploads/*
+!uploads/.gitkeep
+
+# Backups and temporary files
+documentation-backups/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Private project review files
+paths-report.txt
+PROJECT_FULL_REVIEW.txt
+
+# Local admin provisioning utility
+tools/create_admin.php
