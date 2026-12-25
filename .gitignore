@@ -27,3 +27,7 @@ PROJECT_FULL_REVIEW.txt
 
 # Local admin provisioning utility
 tools/create_admin.php
+
+# Local database dumps - never publish
+project.sql
+*.sql
