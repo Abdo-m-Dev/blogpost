@@ -1,82 +1,70 @@
 # PROJECT COMMUNITY
 ## Project Documentation
 
-**Prepared by:** Abdulrhman Mohamed Ashraf Shalaby  
-**School:** WE El Beheira School for Applied Technology  
-**Academic year:** 2026–2027  
-**Technologies:** PHP, PDO, MySQL, Bootstrap 5
+**Prepared by:** Abdulrhman Mohamed Ashraf Shalaby
+**School:** WE El Beheira School for Applied Technology
+**Academic year:** 2026–2027
+**Technologies:** PHP, PDO, MySQL/MariaDB, Bootstrap 5
 
 ## 1. Introduction
-Project Community is a dynamic community website built to demonstrate server-side web development with PHP and MySQL. It allows visitors to read public content and registered members to contribute posts. An administrator supervises posts and categories.
+Project Community is a dynamic community website built with PHP and MySQL. Visitors can read published content, registered members can contribute posts, and administrators supervise posts and categories.
 
-## 2. Project objectives
+## 2. Objectives
 - Build a dynamic website using PHP and MySQL.
-- Connect to a relational database through PDO.
-- Use prepared statements for database operations.
-- Implement account registration, login, logout, and session handling.
+- Connect to a relational database through PDO and prepared statements.
+- Implement registration, login, logout, and session handling.
 - Apply role-based authorization and post ownership.
-- Organize posts with categories.
+- Organize posts with categories and support optional image uploads.
 - Build a responsive interface with Bootstrap.
 
 ## 3. System roles
-**Guest:** Can browse the community feed, search, and read post details.  
-**User:** Can create posts and manage only posts they own.  
-**Admin:** Can access the administration dashboard, manage all posts, and create/review categories.
+**Guest:** Browse published posts and search public content. Draft URLs are not accessible to guests.
+**User:** Create posts, choose Draft or Published, and manage only their own posts.
+**Admin:** Access the dashboard and manage all posts, including drafts, and categories.
 
-These permissions are checked by server-side PHP code. Public registration assigns the regular `user` role and does not allow a visitor to choose an administrator role.
+Permissions are checked by server-side PHP code. Public registration assigns the regular `user` role and does not allow visitors to choose an administrator role.
 
 ## 4. Functional requirements
-1. Display posts from the database on the homepage.
-2. Search posts by title, description, category, or author.
-3. Display an individual post.
-4. Register and authenticate users.
-5. Allow authenticated users to create posts with optional images.
-6. Allow owners to edit and delete their own posts.
-7. Allow administrators to manage all posts.
-8. Allow administrators to create and list categories.
-9. Provide responsive navigation and page layouts.
+1. Display only published posts on the public homepage.
+2. Search published posts by title, description, category, or author.
+3. Display an individual published post.
+4. Allow authenticated users to create posts with optional images.
+5. Allow the author to save a post as Draft or Published.
+6. Allow owners to edit/delete their own posts and change status.
+7. Allow administrators to manage all posts and review their statuses.
+8. Provide category management and responsive layouts.
 
 ## 5. Database design
-The database contains three main entities:
-
 | Entity | Main fields | Purpose |
 |---|---|---|
 | users | id, name, email, password, role | Accounts and access roles |
 | category | id, name | Post classification |
-| posts | id, name, user_id, category_id, description, image | Published content |
+| posts | id, name, user_id, category_id, description, image, status, timestamps | Community posts and visibility |
 
-One user can create many posts. One category can contain many posts. The `user_id` and `category_id` fields connect posts to their related records.
+`posts.status` is an ENUM with `draft` and `published`; its default is `published`. Existing records are preserved and receive the default published status when the migration is applied.
 
 ## 6. Technology stack
-- **PHP:** request handling, validation, sessions, and application logic.
-- **PDO:** database connection and prepared statements.
-- **MySQL:** relational data storage.
-- **HTML5/CSS3:** page structure and custom presentation.
-- **Bootstrap 5:** responsive layout and UI components.
-- **Bootstrap Icons:** interface icons.
-- **XAMPP:** local Apache and MySQL environment.
-- **Git/GitHub:** source control and code hosting.
+PHP handles requests, validation, sessions, and application logic. PDO provides prepared database operations. MySQL/MariaDB stores relational data. HTML5/CSS3 and Bootstrap 5 provide the interface. XAMPP provides the local Apache and database environment. Git/GitHub provide source control.
 
 ## 7. Application structure
-The `authorization` directory contains registration, login, and logout. `Inc/config` contains the database connection and shared security helpers. `Inc/components/layout` contains reusable page layout. `Inc/components/pages` contains create-post, My Posts, admin dashboard, category management, and settings pages. `Inc/components/crud` contains post viewing, editing, and deletion. The `uploads` directory stores validated image files.
+`authorization` contains registration, login, and logout. `Inc/config` contains the local database connection and shared security helpers. `Inc/components/layout` contains reusable layout files. `Inc/components/pages` contains create-post, My Posts, dashboard, categories, and settings pages. `Inc/components/crud` contains post viewing, editing, and deletion. `uploads` stores validated image files.
 
-## 8. Security and validation
-Passwords are hashed with PHP's password hashing API. PDO prepared statements are used for user-supplied database values. Output is escaped before being rendered. Session IDs are regenerated after authentication. CSRF tokens protect state-changing forms. Server-side ownership and administrator checks prevent unauthorized post management. Image uploads are checked by size and detected MIME/image content, and randomized filenames are used.
+## 8. Draft and Published workflow
+A user selects a status when creating or editing a post. Published posts appear on the public feed. Draft posts are hidden from guests and other users, including when a draft URL is requested directly. The author and administrator can view and manage drafts. The server validates the submitted status against the two allowed values.
 
-## 9. Installation
+## 9. Security and validation
+Passwords are hashed. PDO prepared statements are used for user-supplied database values. Output is escaped. Session IDs are regenerated after authentication. CSRF tokens protect state-changing forms. Server-side ownership and administrator checks prevent unauthorized post management. Uploads are checked by size, MIME type, and image content, and randomized filenames are used.
+
+## 10. Installation and migration
 1. Install XAMPP and start Apache and MySQL.
 2. Place the project in `C:\xampp\htdocs\project`.
-3. Create the `project` database and import `project.sql` for a new installation.
-4. Check the credentials in `Inc/config/database.php`.
-5. If the users table does not contain `role`, back up the database and run `database_migration.sql` once.
+3. Create/import a trusted database for a fresh local installation.
+4. Configure local credentials in `Inc/config/database.php`; do not publish this file.
+5. Back up an existing database before running a needed migration. Run `database_status_migration.sql` only if `posts.status` is absent. Run `database_migration.sql` only if `users.role` is absent.
 6. Open `http://localhost/project/`.
-7. Provision an administrator through `php tools/create_admin.php`.
 
-## 10. Testing plan
-Test public browsing as a guest, registration, login, and logout. Test post creation and image validation as a user. Confirm that a user cannot manage another user's post or access administrator pages. Test administrator access to the dashboard, all-post management, and category creation. Test invalid CSRF requests and responsive layouts.
-
-## 11. Learning outcomes
-This project provides practical experience in PHP application structure, relational database design, PDO, authentication, authorization, sessions, form validation, secure file uploads, reusable components, and responsive web design.
+## 11. Testing plan
+Test guest access to published posts and denial of draft URLs. Test user creation, status changes, and ownership restrictions. Test administrator access to all posts and categories. Test invalid status values, invalid CSRF requests, image validation, and responsive layouts.
 
 ## 12. Conclusion
-Project Community combines database-driven content publishing with user ownership and administrator controls. It demonstrates how PHP, PDO, MySQL, and Bootstrap can be used together to create a structured dynamic web application.
+Project Community demonstrates a database-driven PHP website with authenticated publishing, draft/published visibility, ownership-based permissions, and administrator controls.
